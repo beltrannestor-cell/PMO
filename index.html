@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
+<title>MisProyectos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#ffffff;--sf:#ffffff;--sf2:#f2f2f2;--sf3:#e6e6e6;
+  --bd:rgba(0,0,0,.12);--bd2:rgba(0,0,0,.22);
+  --tx:#0a0a0a;--tx2:#5c5c5c;--tx3:#9a9a9a;
+  --G:#5c5c5c;--Gb:rgba(0,0,0,.06);--Gt:#3a3a3a;
+  --R:#dc2626;--Rb:rgba(220,38,38,.1);--Rt:#dc2626;
+  --A:#0a0a0a;--Ab:rgba(0,0,0,.08);--At:#0a0a0a;
+  --B:#8a8a8a;--Bb:rgba(0,0,0,.05);--Bt:#5c5c5c;
+  --AC:#0a0a0a;--ACb:rgba(0,0,0,.07);--ACt:#0a0a0a;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+  --r:12px;--rsm:8px;--rlg:16px;--rxl:20px;
+  --nh:60px;--th:64px;--sb:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;font-size:15px}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);overflow-x:hidden;padding-bottom:calc(var(--th)+var(--sb))}
+
+/* BOTTOM TABS */
+.btab{position:fixed;bottom:0;left:0;right:0;z-index:90;background:var(--sf);
+  border-top:1px solid var(--bd);height:calc(var(--th)+var(--sb));padding-bottom:var(--sb);display:flex}
+.tb{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;color:var(--tx3);font-family:var(--font);transition:color .15s;padding:0}
+.tb.on{color:var(--ACt)}.tbi{font-size:19px;line-height:1}.tbl{font-size:10px;font-weight:500}
+
+/* MORE SHEET */
+.msh{position:fixed;bottom:calc(var(--th)+var(--sb));left:0;right:0;background:var(--sf);box-shadow:0 -4px 16px rgba(0,0,0,.08);
+  border-top:1px solid var(--bd);border-radius:var(--rxl) var(--rxl) 0 0;
+  padding:6px 0;z-index:89;transform:translateY(100%);transition:transform .22s ease}
+.msh.on{transform:translateY(0)}
+.mi{display:flex;align-items:center;gap:12px;padding:13px 20px;background:none;border:none;
+  width:100%;cursor:pointer;color:var(--tx);font-family:var(--font);font-size:14px;font-weight:500}
+.mi:hover,.mi:active{background:var(--sf2)}.mic{font-size:19px;width:22px;text-align:center}
+
+/* FAB */
+.fab{position:fixed;bottom:calc(var(--th)+var(--sb)+12px);right:14px;z-index:80;
+  width:50px;height:50px;border-radius:50%;background:var(--tx);color:var(--bg);font-size:24px;
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 18px rgba(0,0,0,.5)}
+.fab:active{transform:scale(.93)}
+
+/* LAYOUT */
+main{max-width:960px;margin:0 auto;padding:12px 11px}
+.pg{display:none;animation:fi .18s ease}.pg.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:6px;flex-wrap:wrap}
+.ph h1{font-size:19px;font-weight:600}
+.phr{display:flex;gap:6px;align-items:center;flex-shrink:0;flex-wrap:wrap}
+
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rlg);padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.empty{text-align:center;padding:40px 20px;color:var(--tx3)}.ei{font-size:34px;margin-bottom:8px}
+
+/* STAT GRID */
+.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:10px}
+.sc{background:var(--sf2);border-radius:var(--r);padding:11px;position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.sc.G::before{background:var(--G)}.sc.R::before{background:var(--R)}.sc.B::before{background:var(--B)}.sc.A::before{background:var(--A)}
+.sl{font-size:10px;color:var(--tx2);font-weight:500;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.sv{font-size:18px;font-weight:600;font-family:var(--mono);line-height:1.1}
+.sv.G{color:var(--Gt)}.sv.R{color:var(--Rt)}.sv.B{color:var(--Bt)}.sv.A{color:var(--At)}
+
+/* TASK ITEM */
+.txl{display:flex;flex-direction:column;gap:7px}
+.tki{display:flex;align-items:flex-start;gap:9px;padding:11px;background:var(--sf);
+  border:1px solid var(--bd);border-radius:var(--r);cursor:pointer;transition:background .1s}
+.tki:hover{background:var(--sf2)}
+.tkchk{width:20px;height:20px;border-radius:50%;border:2px solid var(--tx3);flex-shrink:0;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:11px;background:none}
+.tkchk.on{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+.tkb{flex:1;min-width:0}
+.tkt{font-size:13.5px;font-weight:500}
+.tkt.done{text-decoration:line-through;color:var(--tx3)}
+.tkm{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;align-items:center}
+.tkx{font-size:10.5px;color:var(--tx3)}
+
+/* PRIORITY / BADGES */
+.bd_{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:600;letter-spacing:.01em}
+.bG{background:var(--Gb);color:var(--Gt)}.bR{background:var(--Rb);color:var(--Rt)}
+.bA{background:var(--Ab);color:var(--At)}.bB{background:var(--Bb);color:var(--Bt)}.bAC{background:var(--ACb);color:var(--ACt)}
+.pdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;background:currentColor}
+.betq{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;border-radius:20px;font-size:10.5px;font-weight:500;border:1px solid}
+.betq .pdot{background:currentColor}
+
+/* KANBAN */
+.kanban{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
+.kcol{flex:0 0 260px;background:var(--sf2);border-radius:var(--rlg);padding:10px;min-height:140px;transition:background .15s}
+.kch{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 11px;font-size:11.5px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em}
+.kch-l{display:flex;align-items:center;gap:6px}
+.kch-n{background:var(--sf3);color:var(--tx2);border-radius:20px;padding:1px 8px;font-size:10.5px;font-family:var(--mono)}
+.kcard{background:var(--sf);border:1px solid var(--bd);border-left:3px solid var(--bd2);border-radius:var(--r);
+  padding:11px;margin-bottom:8px;cursor:grab;box-shadow:0 1px 2px rgba(0,0,0,.03);transition:transform .12s,box-shadow .12s}
+.kcard:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.kcard.drag{opacity:.35}
+.kcard.pR{border-left-color:var(--R)}.kcard.pA{border-left-color:var(--tx)}.kcard.pB{border-left-color:var(--tx3)}.kcard.pG{border-left-color:var(--bd2)}
+.kcol.over{background:var(--sf3)}
+.kct{font-size:13.5px;font-weight:600;margin-bottom:7px;line-height:1.3}
+.kmv{display:flex;gap:4px;margin-top:9px}
+.kbtn{background:var(--sf3);border:none;color:var(--tx2);border-radius:7px;font-size:11px;font-weight:500;padding:6px 6px;cursor:pointer;flex:1;transition:all .12s}
+.kbtn:hover{background:var(--tx);color:var(--bg)}
+.ktiempo{font-size:10px;color:var(--tx3);display:inline-flex;align-items:center;gap:3px;font-family:var(--mono)}
+.ktiempo.alerta{color:var(--R);font-weight:600}
+
+/* CALENDAR */
+.cal-card{max-width:420px;margin:0 auto 10px}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.calh button{background:var(--sf2);border:none;color:var(--tx);width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.caldow{text-align:center;font-size:10px;color:var(--tx3);font-weight:600;padding-bottom:4px}
+.calday{height:52px;border-radius:8px;background:var(--sf2);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;font-size:11.5px;cursor:pointer;position:relative;gap:0px;padding:2px 0}
+.calday.today{outline:2px solid var(--AC)}
+.calday.empty{background:none;cursor:default}
+.cdnum{font-weight:500}
+.cdcount{font-size:8px;color:var(--tx3);font-family:var(--mono);line-height:1.3}
+.cdcount b{color:var(--R)}
+
+/* TIMELINE (vista Hoy) */
+.tl{display:flex;flex-direction:column}
+.tlh{display:flex;gap:10px;padding:9px 0}
+.tlhora{flex:0 0 46px;font-size:11px;color:var(--tx3);font-family:var(--mono);padding-top:2px;text-align:right}
+.tlbody{flex:1;border-left:2px solid var(--bd);padding-left:12px;display:flex;flex-direction:column;gap:7px}
+.tlsin{padding:9px 0}
+.tlsin .sl{margin-bottom:7px}
+
+/* MEETING CARD */
+.mki{border-left:3px solid var(--tx)!important}
+.mktipo{font-size:10.5px;color:var(--tx2);display:flex;align-items:center;gap:4px}
+
+/* HISTORIAL DE TAREA */
+.hist-resumen{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.hist-chip{background:var(--sf2);border-radius:var(--r);padding:8px 11px;flex:1;min-width:90px}
+.hist-chip .sl{margin-bottom:2px}
+.hist-chip .sv{font-size:14px}
+.hist-tl{display:flex;flex-direction:column;gap:0;margin-top:4px}
+.hist-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.hist-item:last-child{border-bottom:none}
+.hist-dot{width:8px;height:8px;border-radius:50%;background:var(--tx3);flex-shrink:0;margin-top:5px}
+.hist-item.retro .hist-dot{background:var(--R)}
+.hist-txt{flex:1;font-size:12.5px}
+.hist-fecha{font-size:10.5px;color:var(--tx3);font-family:var(--mono);margin-top:2px}
+.hist-retro-tag{font-size:10px;color:var(--R);font-weight:600;margin-left:5px}
+
+/* PROJECTS / HABITS */
+.pri{padding:12px 0;border-bottom:1px solid var(--bd)}.pri:last-child{border-bottom:none}
+.ci{display:flex;align-items:center;gap:11px;padding:11px;background:var(--sf);
+  border:1px solid var(--bd);border-radius:var(--r);margin-bottom:7px}
+
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.mdl{background:var(--sf);width:100%;max-width:520px;max-height:88vh;overflow-y:auto;
+  border-radius:var(--rxl) var(--rxl) 0 0;padding:16px}
+.mdl h3{font-size:16px;margin-bottom:14px}
+.fg{margin-bottom:11px}
+.fg label{display:block;font-size:11.5px;color:var(--tx2);margin-bottom:5px;font-weight:500}
+.fg input,.fg select,.fg textarea{width:100%;background:var(--sf2);border:1px solid var(--bd2);
+  color:var(--tx);border-radius:var(--rsm);padding:9px 10px;font-family:var(--font);font-size:13.5px}
+.fg textarea{resize:vertical;min-height:60px}
+.frow{display:flex;gap:8px}.frow .fg{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 11px;border-radius:20px;font-size:12px;background:var(--sf2);border:1px solid var(--bd2);cursor:pointer;color:var(--tx2)}
+.chip.on{background:var(--ACb);color:var(--ACt);border-color:var(--AC)}
+.mact{display:flex;gap:8px;margin-top:16px}
+.btn{flex:1;padding:11px;border-radius:var(--rsm);border:none;font-family:var(--font);font-weight:600;font-size:13.5px;cursor:pointer}
+.btn.pri{background:var(--tx);color:var(--bg)}.btn.sec{background:var(--sf2);color:var(--tx2)}
+.btn.dgr{background:var(--Rb);color:var(--Rt)}
+.closeb{position:absolute;top:14px;right:14px;background:none;border:none;color:var(--tx3);font-size:20px;cursor:pointer}
+
+/* TOAST */
+#toast{position:fixed;bottom:calc(var(--th)+var(--sb)+70px);left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--sf3);color:var(--tx);padding:10px 18px;border-radius:30px;font-size:13px;z-index:200;
+  opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<main>
+  <!-- HOY -->
+  <div class="pg on" id="pg-hoy">
+    <div class="ph"><h1>👋 Hoy</h1><div class="phr" id="hoy-fecha"></div></div>
+    <div class="sg" id="hoy-stats"></div>
+    <div id="hoy-vencidas"></div>
+    <div id="hoy-lista"></div>
+  </div>
+
+  <!-- KANBAN -->
+  <div class="pg" id="pg-kanban">
+    <div class="ph"><h1>🗂 Kanban</h1>
+      <div class="phr">
+        <select id="kfiltro-proyecto" onchange="cKanban()"><option value="">Todos los proyectos</option></select>
+        <select id="kfiltro-direccion" onchange="cKanban()"><option value="">Todas las direcciones</option></select>
+      </div>
+    </div>
+    <div class="kanban" id="kanban-board"></div>
+  </div>
+
+  <!-- CALENDARIO -->
+  <div class="pg" id="pg-cal">
+    <div class="ph"><h1>📅 Calendario</h1></div>
+    <div class="card cal-card">
+      <div class="calh">
+        <button onclick="calMes(-1)">‹</button>
+        <div id="cal-titulo" style="font-weight:600;font-size:14px"></div>
+        <button onclick="calMes(1)">›</button>
+      </div>
+      <div class="calgrid" id="cal-dow"></div>
+      <div class="calgrid" id="cal-grid" style="margin-top:4px"></div>
+    </div>
+    <div id="cal-dia-lista"></div>
+  </div>
+
+  <!-- PROYECTOS -->
+  <div class="pg" id="pg-proyectos">
+    <div class="ph"><h1>📁 Proyectos</h1><div class="phr"><button class="btn pri" style="padding:8px 13px" onclick="abrirModalProyecto()">+ Nuevo</button></div></div>
+    <div id="proyectos-lista"></div>
+  </div>
+
+  <!-- HABITOS -->
+  <div class="pg" id="pg-habitos">
+    <div class="ph"><h1>🔁 Hábitos y recurrencias</h1><div class="phr"><button class="btn pri" style="padding:8px 13px" onclick="abrirModalRecurrencia()">+ Nuevo</button></div></div>
+    <div id="habitos-lista"></div>
+  </div>
+
+  <!-- ETIQUETAS -->
+  <div class="pg" id="pg-etiquetas">
+    <div class="ph"><h1>🏷 Etiquetas</h1></div>
+    <div class="card">
+      <div class="frow">
+        <div class="fg" style="flex:2"><input id="etnombre" placeholder="Nombre"></div>
+        <div class="fg" style="flex:0 0 60px"><input id="etcolor" type="color" value="#a3a3a3" style="padding:2px;height:38px"></div>
+      </div>
+      <button class="btn pri" onclick="guardarEtiqueta()">Agregar etiqueta</button>
+    </div>
+    <div id="etiquetas-lista" class="chips" style="margin-top:10px"></div>
+  </div>
+
+  <!-- DIRECCIONES / GERENCIAS -->
+  <div class="pg" id="pg-direcciones">
+    <div class="ph"><h1>🏢 Direcciones y gerencias</h1></div>
+    <div class="card">
+      <div class="frow">
+        <div class="fg" style="flex:0 0 60px"><input id="diricono" value="🏢" maxlength="2"></div>
+        <div class="fg" style="flex:2"><input id="dirnombre" placeholder="Ej. Dir. Logística"></div>
+        <div class="fg" style="flex:0 0 60px"><input id="dircolor" type="color" value="#5c5c5c" style="padding:2px;height:38px"></div>
+      </div>
+      <div class="fg"><label>Pertenece a (opcional — déjalo vacío si es una Dirección de nivel superior)</label>
+        <select id="dirpadre"><option value="">— Nivel superior (Dirección) —</option></select>
+      </div>
+      <button class="btn pri" onclick="guardarDireccion()">Agregar</button>
+    </div>
+    <div id="direcciones-lista"></div>
+  </div>
+</main>
+
+<!-- BOTTOM NAV -->
+<div class="btab">
+  <button class="tb on" data-pg="hoy" onclick="irA('hoy')"><span class="tbi">👋</span><span class="tbl">Hoy</span></button>
+  <button class="tb" data-pg="kanban" onclick="irA('kanban')"><span class="tbi">🗂</span><span class="tbl">Kanban</span></button>
+  <button class="tb" data-pg="cal" onclick="irA('cal')"><span class="tbi">📅</span><span class="tbl">Calendario</span></button>
+  <button class="tb" data-pg="proyectos" onclick="irA('proyectos')"><span class="tbi">📁</span><span class="tbl">Proyectos</span></button>
+  <button class="tb" onclick="toggleMas()"><span class="tbi">⋯</span><span class="tbl">Más</span></button>
+</div>
+<div class="msh" id="mas-sheet">
+  <button class="mi" onclick="irA('habitos');toggleMas()"><span class="mic">🔁</span>Hábitos y recurrencias</button>
+  <button class="mi" onclick="irA('etiquetas');toggleMas()"><span class="mic">🏷</span>Etiquetas</button>
+  <button class="mi" onclick="irA('direcciones');toggleMas()"><span class="mic">🏢</span>Direcciones y gerencias</button>
+  <button class="mi" onclick="generarTareasManual()"><span class="mic">⚙️</span>Generar tareas recurrentes de hoy</button>
+  <button class="mi" onclick="abrirModalConfig();toggleMas()"><span class="mic">🔗</span>Configurar API</button>
+</div>
+
+<button class="fab" onclick="abrirModalTarea()">+</button>
+
+<!-- MODAL TAREA -->
+<div class="ov" id="ov-tarea"><div class="mdl">
+  <button class="closeb" onclick="cerrar('ov-tarea')">×</button>
+  <h3 id="tarea-modal-titulo">Nueva tarea</h3>
+  <input type="hidden" id="tk-id">
+  <div class="fg"><label>Título</label><input id="tk-titulo" placeholder="¿Qué hay que hacer?"></div>
+  <div class="fg"><label>Tipo</label>
+    <select id="tk-tipo" onchange="toggleTipoTarea()">
+      <option value="tarea">📝 Tarea</option>
+      <option value="reunion">📅 Reunión / agenda</option>
+    </select>
+  </div>
+  <div class="frow" id="tk-reunion-wrap" style="display:none">
+    <div class="fg"><label>Modalidad</label>
+      <select id="tk-modalidad" onchange="toggleTipoTarea()">
+        <option value="presencial">📍 Presencial</option>
+        <option value="virtual">💻 Virtual</option>
+      </select>
+    </div>
+    <div class="fg" style="flex:1.4"><label id="tk-lugar-label">Lugar</label><input id="tk-lugar" placeholder="Sala, dirección o enlace de la videollamada"></div>
+  </div>
+  <div class="fg"><label>Descripción (opcional)</label><textarea id="tk-desc"></textarea></div>
+  <div class="frow">
+    <div class="fg"><label>Proyecto</label><select id="tk-proyecto"></select></div>
+    <div class="fg"><label>Dirección / Gerencia</label><select id="tk-direccion"><option value="">Sin asignar</option></select></div>
+  </div>
+  <div class="fg"><label>Prioridad</label>
+    <select id="tk-prioridad">
+      <option value="baja">Baja</option>
+      <option value="media" selected>Media</option>
+      <option value="alta">Alta</option>
+      <option value="urgente">🔴 Urgente</option>
+    </select>
+  </div>
+  <div class="frow">
+    <div class="fg"><label>Fecha inicio (opcional)</label><input type="date" id="tk-fecha-inicio"></div>
+    <div class="fg"><label>Fecha límite</label><input type="date" id="tk-fecha"></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label>Hora inicio</label><input type="time" id="tk-hi"></div>
+    <div class="fg"><label>Hora fin</label><input type="time" id="tk-hf"></div>
+  </div>
+  <div class="fg"><label>Etiquetas</label><div class="chips" id="tk-etiquetas"></div></div>
+  <div class="fg"><label>Notas</label><textarea id="tk-notas"></textarea></div>
+  <div class="fg" id="tk-historial-wrap" style="display:none">
+    <label>⏱ Historial y tiempos</label>
+    <div class="hist-resumen" id="tk-hist-resumen"></div>
+    <div class="hist-tl" id="tk-hist-tl"></div>
+  </div>
+  <div class="mact">
+    <button class="btn dgr" id="tk-btn-eliminar" style="display:none" onclick="eliminarTarea()">Eliminar</button>
+    <button class="btn sec" onclick="cerrar('ov-tarea')">Cancelar</button>
+    <button class="btn pri" onclick="guardarTarea()">Guardar</button>
+  </div>
+</div></div>
+
+<!-- MODAL PROYECTO -->
+<div class="ov" id="ov-proyecto"><div class="mdl">
+  <button class="closeb" onclick="cerrar('ov-proyecto')">×</button>
+  <h3>Nuevo proyecto</h3>
+  <div class="frow">
+    <div class="fg" style="flex:0 0 70px"><label>Ícono</label><input id="pr-icono" value="📁" maxlength="2"></div>
+    <div class="fg"><label>Nombre</label><input id="pr-nombre" placeholder="Nombre del proyecto"></div>
+  </div>
+  <div class="fg"><label>Descripción</label><textarea id="pr-desc"></textarea></div>
+  <div class="frow">
+    <div class="fg"><label>Color (opcional, solo para distinguir a simple vista)</label><input type="color" id="pr-color" value="#a3a3a3" style="padding:2px;height:38px"></div>
+    <div class="fg"><label>Fecha límite (opcional)</label><input type="date" id="pr-fecha"></div>
+  </div>
+  <div class="mact">
+    <button class="btn sec" onclick="cerrar('ov-proyecto')">Cancelar</button>
+    <button class="btn pri" onclick="guardarProyecto()">Guardar proyecto</button>
+  </div>
+</div></div>
+
+<!-- MODAL RECURRENCIA -->
+<div class="ov" id="ov-recurrencia"><div class="mdl">
+  <button class="closeb" onclick="cerrar('ov-recurrencia')">×</button>
+  <h3>Nuevo hábito / tarea recurrente</h3>
+  <div class="fg"><label>Título</label><input id="rc-titulo" placeholder="Ej. Hacer ejercicio"></div>
+  <div class="frow">
+    <div class="fg"><label>Proyecto</label><select id="rc-proyecto"></select></div>
+    <div class="fg"><label>Dirección / Gerencia</label><select id="rc-direccion"><option value="">Sin asignar</option></select></div>
+  </div>
+  <div class="fg"><label>Prioridad</label>
+    <select id="rc-prioridad"><option value="baja">Baja</option><option value="media" selected>Media</option><option value="alta">Alta</option></select>
+  </div>
+  <div class="fg"><label>Frecuencia</label>
+    <select id="rc-frecuencia" onchange="toggleFrecuenciaCampos()">
+      <option value="diaria">Todos los días hábiles (lunes a viernes)</option>
+      <option value="semanal">Días específicos de la semana</option>
+      <option value="mensual">Un día del mes</option>
+    </select>
+  </div>
+  <div class="fg" id="rc-dias-semana-wrap"><label>Días</label>
+    <div class="chips">
+      <span class="chip" data-d="1" onclick="toggleDia(this)">Lun</span>
+      <span class="chip" data-d="2" onclick="toggleDia(this)">Mar</span>
+      <span class="chip" data-d="3" onclick="toggleDia(this)">Mié</span>
+      <span class="chip" data-d="4" onclick="toggleDia(this)">Jue</span>
+      <span class="chip" data-d="5" onclick="toggleDia(this)">Vie</span>
+      <span class="chip" data-d="6" onclick="toggleDia(this)">Sáb</span>
+      <span class="chip" data-d="0" onclick="toggleDia(this)">Dom</span>
+    </div>
+  </div>
+  <div class="fg" id="rc-dia-mes-wrap" style="display:none"><label>Día del mes</label><input type="number" id="rc-dia-mes" min="1" max="31"></div>
+  <div class="frow">
+    <div class="fg"><label>Hora inicio</label><input type="time" id="rc-hi"></div>
+    <div class="fg"><label>Hora fin</label><input type="time" id="rc-hf"></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label>Comienza el</label><input type="date" id="rc-fecha-inicio"></div>
+    <div class="fg"><label>Termina el (opcional — vacío = sin fin)</label><input type="date" id="rc-fecha-fin"></div>
+  </div>
+  <div class="mact">
+    <button class="btn sec" onclick="cerrar('ov-recurrencia')">Cancelar</button>
+    <button class="btn pri" onclick="guardarRecurrencia()">Guardar</button>
+  </div>
+</div></div>
+
+<!-- MODAL CONFIG -->
+<div class="ov" id="ov-config"><div class="mdl">
+  <button class="closeb" onclick="cerrar('ov-config')">×</button>
+  <h3>Configurar API</h3>
+  <div class="fg">
+    <label>URL de tu Web App de Apps Script</label>
+    <input id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec">
+  </div>
+  <div style="font-size:11.5px;color:var(--tx2);line-height:1.5;margin-bottom:4px">
+    La encuentras en Apps Script → Implementar → Nueva implementación → Aplicación web, tras publicarla con acceso "Cualquiera".
+    Al guardar, la URL queda en el enlace de esta página (<span style="font-family:var(--mono)">?api=...</span>); guarda esa página en marcadores para no tener que pegarla otra vez.
+    Si prefieres que quede fija para siempre, también puedes escribirla directamente en la constante <span style="font-family:var(--mono)">API_URL</span> al inicio del archivo.
+  </div>
+  <div class="mact">
+    <button class="btn sec" onclick="cerrar('ov-config')">Cancelar</button>
+    <button class="btn pri" onclick="guardarConfig()">Guardar y recargar</button>
+  </div>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+// ════════════ CONFIG ════════════
+// Si prefieres dejarla fija para siempre, escribe tu URL aquí abajo directamente:
+const API_URL_FIJA = 'PEGA_AQUI_TU_URL_DE_APPS_SCRIPT';
+// De lo contrario, se toma de "?api=..." en la URL de la página (se configura desde Más > Configurar API).
+let API_URL = new URLSearchParams(location.search).get('api') || API_URL_FIJA;
+
+function abrirModalConfig(){ $('cfg-url').value = (API_URL==='PEGA_AQUI_TU_URL_DE_APPS_SCRIPT') ? '' : API_URL; abrir('ov-config'); }
+function guardarConfig(){
+  const url=$('cfg-url').value.trim();
+  if(!url || !url.startsWith('http')){ toast('Pega una URL válida'); return; }
+  const params=new URLSearchParams(location.search);
+  params.set('api',url);
+  location.search = params.toString(); // recarga la página con la URL guardada en el enlace
+}
+
+// ════════════ HELPERS ════════════
+const $=id=>document.getElementById(id);
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),2200); }
+function cerrar(id){ $(id).classList.remove('on'); }
+function abrir(id){ $(id).classList.add('on'); }
+
+async function api(params){
+  const qs=new URLSearchParams(params).toString();
+  try{
+    const res=await fetch(`${API_URL}?${qs}`);
+    const data=await res.json();
+    if(data.error){ toast('❌ '+data.error); return null; }
+    return data;
+  }catch(e){ toast('❌ Error de conexión'); return null; }
+}
+async function apiPost(body){
+  try{
+    const res=await fetch(API_URL,{method:'POST',body:JSON.stringify(body)});
+    return await res.json();
+  }catch(e){ toast('❌ Error de conexión'); return null; }
+}
+
+const PRIO_COLOR={baja:'G',media:'B',alta:'A',urgente:'R'};
+const PRIO_LABEL={baja:'Baja',media:'Media',alta:'Alta',urgente:'Urgente'};
+function fechaCorta(f){ if(!f) return ''; const [y,m,d]=String(f).split('T')[0].split('-'); return `${d}/${m}`; }
+function formatDuracion(ms){
+  if(ms<0) ms=0;
+  const min=Math.floor(ms/60000), hrs=Math.floor(min/60), dias=Math.floor(hrs/24);
+  if(dias>0) return `${dias}d ${hrs%24}h`;
+  if(hrs>0) return `${hrs}h ${min%60}m`;
+  if(min>0) return `${min}m`;
+  return '<1m';
+}
+function formatFechaHora(f){
+  if(!f) return '';
+  const d=new Date(String(f));
+  if(isNaN(d)) return String(f);
+  return d.toLocaleDateString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric'})+' · '+d.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+}
+function toggleTipoTarea(){
+  $('tk-reunion-wrap').style.display = $('tk-tipo').value==='reunion' ? 'flex' : 'none';
+  $('tk-lugar-label').textContent = $('tk-modalidad').value==='virtual' ? 'Enlace de videollamada' : 'Lugar';
+}
+
+let _proyectos=[],_etiquetas=[],_tareas=[],_recurrencias=[],_direcciones=[];
+let _activePg='hoy';
+
+// ════════════ NAV ════════════
+function irA(pg){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+  $('pg-'+pg).classList.add('on');
+  const btn=document.querySelector(`.tb[data-pg="${pg}"]`); if(btn) btn.classList.add('on');
+  _activePg=pg;
+  if(pg==='hoy') cHoy();
+  if(pg==='kanban') cKanban();
+  if(pg==='cal') cCalendario();
+  if(pg==='proyectos') cProyectos();
+  if(pg==='habitos') cHabitos();
+  if(pg==='etiquetas') cEtiquetas();
+  if(pg==='direcciones') cDirecciones();
+}
+function toggleMas(){ $('mas-sheet').classList.toggle('on'); }
+document.addEventListener('click',e=>{
+  if(!$('mas-sheet').contains(e.target) && !e.target.closest('[onclick="toggleMas()"]')) $('mas-sheet').classList.remove('on');
+});
+
+// ════════════ HOY ════════════
+async function cHoy(){
+  $('hoy-fecha').textContent=new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
+  const [data,dash]=await Promise.all([api({accion:'getTareasHoy'}),api({accion:'getDashboard'})]);
+  if(!data) return;
+  if(dash){
+    $('hoy-stats').innerHTML=`
+      <div class="sc B"><div class="sl">Pendientes</div><div class="sv B">${dash.pendientes}</div></div>
+      <div class="sc R"><div class="sl">Vencidas</div><div class="sv R">${dash.vencidas}</div></div>
+      <div class="sc G" style="grid-column:span 2"><div class="sl">Completadas hoy</div><div class="sv G">${dash.completadasHoy}</div></div>`;
+  }
+  $('hoy-vencidas').innerHTML = data.vencidas.length ? `<div class="card"><div class="sl" style="color:var(--Rt);margin-bottom:8px">⚠ Vencidas (${data.vencidas.length})</div><div class="txl">${data.vencidas.map(renderTarea).join('')}</div></div>` : '';
+
+  const conHora=data.deHoy.filter(t=>t.hora_inicio).sort((a,b)=>a.hora_inicio.localeCompare(b.hora_inicio));
+  const sinHora=data.deHoy.filter(t=>!t.hora_inicio);
+  const backlog=data.sinFecha;
+
+  if(!conHora.length && !sinHora.length && !backlog.length){
+    $('hoy-lista').innerHTML=`<div class="empty"><div class="ei">✨</div><p>No tienes tareas para hoy.</p></div>`;
+    return;
+  }
+  let html='';
+  if(conHora.length){
+    html+=`<div class="tl">${conHora.map(t=>`<div class="tlh"><div class="tlhora">${t.hora_inicio}</div><div class="tlbody">${renderTarea(t)}</div></div>`).join('')}</div>`;
+  }
+  if(sinHora.length){
+    html+=`<div class="tlsin"><div class="sl">📅 Hoy, sin hora asignada</div><div class="txl">${sinHora.map(renderTarea).join('')}</div></div>`;
+  }
+  if(backlog.length){
+    html+=`<div class="tlsin"><div class="sl">📌 Backlog — sin fecha asignada</div><div class="txl">${backlog.map(renderTarea).join('')}</div></div>`;
+  }
+  $('hoy-lista').innerHTML=html;
+}
+function renderTarea(t){
+  const proy=_proyectos.find(p=>p.id===t.proyecto_id);
+  const dir=_direcciones.find(d=>d.id===t.direccion_id);
+  const etqs=(t.etiquetas||'').split(',').filter(Boolean).map(id=>_etiquetas.find(e=>e.id===id)).filter(Boolean);
+  const done=t.estado==='cerrado';
+  const esReunion=t.tipo==='reunion';
+  return `<div class="tki ${esReunion?'mki':''}" onclick="abrirModalTarea('${t.id}')">
+    <button class="tkchk ${done?'on':''}" onclick="event.stopPropagation();toggleCompletar('${t.id}','${t.estado}')">${done?'✓':''}</button>
+    <div class="tkb">
+      ${esReunion?`<div class="mktipo">${t.modalidad==='virtual'?'💻 Virtual':'📍 Presencial'}${t.lugar_link?' · '+t.lugar_link:''}</div>`:''}
+      <div class="tkt ${done?'done':''}">${t.recurrencia_id?'🔁 ':''}${t.titulo}</div>
+      <div class="tkm">
+        <span class="bd_ b${PRIO_COLOR[t.prioridad]}"><span class="pdot"></span>${PRIO_LABEL[t.prioridad]}</span>
+        ${proy?`<span class="bd_ bAC">${proy.icono} ${proy.nombre}</span>`:''}
+        ${dir?`<span class="bd_" style="background:var(--sf3);color:var(--tx2)">${dir.icono} ${dir.nombre}</span>`:''}
+        ${etqs.map(e=>`<span class="betq" style="border-color:${e.color}55;color:${e.color};background:${e.color}14"><span class="pdot"></span>${e.nombre}</span>`).join('')}
+        ${t.fecha_vencimiento?`<span class="tkx">📅 ${fechaCorta(t.fecha_vencimiento)}</span>`:''}
+        ${t.hora_inicio?`<span class="tkx">🕐 ${t.hora_inicio}${t.hora_fin?'–'+t.hora_fin:''}</span>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+async function toggleCompletar(id,estadoActual){
+  if(estadoActual==='cerrado'){ await apiPost({accion:'reabrirTarea',id,estado:'requerimientos'}); }
+  else{ await apiPost({accion:'completarTarea',id}); }
+  toast('Actualizado'); refrescarVistaActual();
+}
+function refrescarVistaActual(){
+  if(_activePg==='hoy') cHoy();
+  if(_activePg==='kanban') cKanban();
+  if(_activePg==='cal') cCalendario();
+  if(_activePg==='proyectos') cProyectos();
+  if(_activePg==='habitos') cHabitos();
+}
+
+// ════════════ KANBAN ════════════
+const ESTADOS=[
+  ['requerimientos','Requerimientos','📥'],
+  ['analisis','Análisis','🔎'],
+  ['desarrollo','Desarrollo','📊'],
+  ['validacion','Validación','🧪'],
+  ['esperando_aprobacion','Esperando aprobación','⏳'],
+  ['implementacion','Implementación','🚀'],
+  ['cerrado','Cerrado','✅'],
+];
+async function cKanban(){
+  const valProyectoActual=$('kfiltro-proyecto').value;
+  const valDireccionActual=$('kfiltro-direccion').value;
+  $('kfiltro-proyecto').innerHTML='<option value="">Todos los proyectos</option>'+_proyectos.map(p=>`<option value="${p.id}">${p.icono} ${p.nombre}</option>`).join('');
+  $('kfiltro-direccion').innerHTML='<option value="">Todas las direcciones</option>'+opcionesDirecciones(_direcciones);
+  $('kfiltro-proyecto').value = _filtroProyectoPendiente!==null ? _filtroProyectoPendiente : valProyectoActual;
+  _filtroProyectoPendiente=null;
+  $('kfiltro-direccion').value=valDireccionActual;
+  const params={};
+  const pf=$('kfiltro-proyecto').value; if(pf) params.proyecto_id=pf;
+  let tareas=await api({accion:'getTareas',...params});
+  if(!tareas) return;
+  const df=$('kfiltro-direccion').value; if(df) tareas=tareas.filter(t=>t.direccion_id===df);
+  _tareas=tareas;
+  $('kanban-board').innerHTML=ESTADOS.map(([key,label,icono])=>{
+    const items=tareas.filter(t=>t.estado===key).sort((a,b)=>(a.orden||0)-(b.orden||0));
+    return `<div class="kcol" data-estado="${key}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="onDrop(event,'${key}')">
+      <div class="kch"><span class="kch-l">${icono} ${label}</span><span class="kch-n">${items.length}</span></div>
+      ${items.map(t=>renderKcard(t)).join('') || '<div style="text-align:center;padding:14px 4px;color:var(--tx3);font-size:11.5px">Sin tareas</div>'}
+    </div>`;
+  }).join('');
+}
+function tiempoEnEtapa(t){
+  if(!t.fecha_ultimo_cambio_estado || t.estado==='cerrado') return '';
+  const ms=Date.now()-new Date(t.fecha_ultimo_cambio_estado).getTime();
+  const dias=Math.floor(ms/86400000);
+  const alerta = dias>=3 ? 'alerta' : '';
+  return `<span class="ktiempo ${alerta}">⏱ ${formatDuracion(ms)} aquí</span>`;
+}
+function renderKcard(t){
+  const proy=_proyectos.find(p=>p.id===t.proyecto_id);
+  const dir=_direcciones.find(d=>d.id===t.direccion_id);
+  const idx=ESTADOS.findIndex(e=>e[0]===t.estado);
+  const prev=ESTADOS[idx-1], next=ESTADOS[idx+1];
+  return `<div class="kcard p${PRIO_COLOR[t.prioridad]}" draggable="true" ondragstart="onDragStart(event,'${t.id}')" onclick="abrirModalTarea('${t.id}')">
+    <div class="kct">${t.tipo==='reunion'?'📅 ':''}${t.titulo}</div>
+    <div class="tkm">
+      <span class="bd_ b${PRIO_COLOR[t.prioridad]}"><span class="pdot"></span>${PRIO_LABEL[t.prioridad]}</span>
+      ${proy?`<span class="bd_ bAC">${proy.icono}</span>`:''}
+      ${dir?`<span class="bd_" style="background:var(--sf3);color:var(--tx2)">${dir.icono}</span>`:''}
+      ${t.fecha_vencimiento?`<span class="tkx">📅 ${fechaCorta(t.fecha_vencimiento)}</span>`:''}
+    </div>
+    ${tiempoEnEtapa(t)}
+    <div class="kmv" onclick="event.stopPropagation()">
+      ${prev?`<button class="kbtn" onclick="cambiarEstado('${t.id}','${prev[0]}')">‹ ${prev[1]}</button>`:''}
+      ${next?`<button class="kbtn" onclick="cambiarEstado('${t.id}','${next[0]}')">${next[1]} ›</button>`:''}
+    </div>
+  </div>`;
+}
+async function cambiarEstado(id,estado){
+  const r=await apiPost({accion:'moverTarea',id,estado});
+  toast(r?.retroceso==='si' ? '↩ Movida (retrocedió de etapa)' : 'Movida');
+  cKanban();
+}
+let _dragId=null;
+function onDragStart(e,id){ _dragId=id; e.target.classList.add('drag'); }
+async function onDrop(e,estado){
+  e.preventDefault(); e.currentTarget.classList.remove('over');
+  if(_dragId){
+    const r=await apiPost({accion:'moverTarea',id:_dragId,estado});
+    toast(r?.retroceso==='si' ? '↩ Movida (retrocedió de etapa)' : 'Movida');
+    cKanban();
+  }
+}
+document.addEventListener('dragend',e=>e.target.classList&&e.target.classList.remove('drag'));
+
+// ════════════ CALENDARIO ════════════
+let _calFecha=new Date();
+async function cCalendario(){
+  const mes=_calFecha.getMonth()+1, anio=_calFecha.getFullYear();
+  $('cal-titulo').textContent=_calFecha.toLocaleDateString('es-CO',{month:'long',year:'numeric'});
+  $('cal-dow').innerHTML=['L','M','X','J','V','S','D'].map(d=>`<div class="caldow">${d}</div>`).join('');
+  const tareas=await api({accion:'getTareasCalendario',mes,anio});
+  const porDia={};
+  (tareas||[]).forEach(t=>{ (porDia[t.fecha_vencimiento]=porDia[t.fecha_vencimiento]||[]).push(t); });
+  const primerDia=new Date(anio,mes-1,1);
+  let offset=primerDia.getDay()-1; if(offset<0) offset=6;
+  const diasEnMes=new Date(anio,mes,0).getDate();
+  const hoyStr=new Date().toISOString().slice(0,10);
+  let html='';
+  for(let i=0;i<offset;i++) html+=`<div class="calday empty"></div>`;
+  for(let d=1;d<=diasEnMes;d++){
+    const fstr=`${anio}-${String(mes).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const items=porDia[fstr]||[];
+    const urgentes=items.filter(t=>t.prioridad==='urgente').length;
+    const recurrentes=items.filter(t=>t.recurrencia_id).length;
+    const cuenta=items.length ? `${items.length}${urgentes?' · <b>'+urgentes+'</b>':''}` : '';
+    html+=`<div class="calday ${fstr===hoyStr?'today':''}" onclick="verDia('${fstr}')">
+      <span class="cdnum">${d}</span>
+      ${cuenta?`<span class="cdcount">${cuenta}</span>`:''}
+      ${recurrentes?`<span class="cdcount" style="color:var(--tx2)">🔁${recurrentes}</span>`:''}
+    </div>`;
+  }
+  $('cal-grid').innerHTML=html;
+  _calCache=porDia;
+}
+let _calCache={};
+function renderTareaVirtual(t){
+  const proy=_proyectos.find(p=>p.id===t.proyecto_id);
+  return `<div class="tki" style="opacity:.55;border-style:dashed;cursor:default">
+    <div class="tkchk" style="visibility:hidden"></div>
+    <div class="tkb">
+      <div class="tkt">${t.titulo}</div>
+      <div class="tkm">
+        <span class="bd_ b${PRIO_COLOR[t.prioridad]}"><span class="pdot"></span>${PRIO_LABEL[t.prioridad]}</span>
+        ${proy?`<span class="bd_ bAC">${proy.icono} ${proy.nombre}</span>`:''}
+        <span class="tkx">🔁 aún no creada</span>
+      </div>
+    </div>
+  </div>`;
+}
+function verDia(fstr){
+  const items=_calCache[fstr]||[];
+  const reales=items.filter(t=>!t.virtual);
+  const virtuales=items.filter(t=>t.virtual);
+  const recurrentes=items.filter(t=>t.recurrencia_id).length;
+  const sueltas=items.length-recurrentes;
+  const urgentes=items.filter(t=>t.prioridad==='urgente').length;
+  $('cal-dia-lista').innerHTML=`<div class="card">
+    <div class="sl" style="margin-bottom:4px">${fstr}</div>
+    ${items.length?`<div style="font-size:11px;color:var(--tx2);margin-bottom:10px">Total ${items.length} · 🔁 ${recurrentes} recurrentes · 📝 ${sueltas} del día a día${urgentes?` · <span style="color:var(--R);font-weight:600">🔴 ${urgentes} urgentes</span>`:''}</div>`:''}
+    ${reales.length?`<div class="txl">${reales.map(renderTarea).join('')}</div>`:''}
+    ${virtuales.length?`<div style="margin-top:${reales.length?'8px':'0'}">
+      <div class="txl">${virtuales.map(renderTareaVirtual).join('')}</div>
+      <button class="btn sec" style="margin-top:8px" onclick="generarDiaEspecifico('${fstr}')">Crear ahora las ${virtuales.length} recurrentes de este día</button>
+    </div>`:''}
+    ${!items.length?'<p style="color:var(--tx3);font-size:13px">Sin tareas este día.</p>':''}
+    <button class="btn pri" style="margin-top:10px" onclick="abrirModalTarea(null,'${fstr}')">+ Agregar tarea este día</button>
+  </div>`;
+}
+async function generarDiaEspecifico(fstr){
+  const r=await apiPost({accion:'generarTareas',fecha:fstr});
+  toast(r?.ok?`✅ ${r.creadas} tareas creadas`:'❌ Error');
+  await cCalendario();
+  verDia(fstr);
+}
+function calMes(dir){ _calFecha.setMonth(_calFecha.getMonth()+dir); cCalendario(); $('cal-dia-lista').innerHTML=''; }
+
+// ════════════ PROYECTOS ════════════
+async function cProyectos(){
+  const [proyectos,dash]=await Promise.all([api({accion:'getProyectos'}),api({accion:'getDashboard'})]);
+  if(!proyectos) return;
+  _proyectos=proyectos;
+  if(!proyectos.length){ $('proyectos-lista').innerHTML=`<div class="empty"><div class="ei">📁</div><p>Sin proyectos aún.</p></div>`; return; }
+  $('proyectos-lista').innerHTML=proyectos.map(p=>{
+    const stat=(dash?.porProyecto||[]).find(x=>x.proyecto===p.nombre);
+    const total=stat?.total||0, pend=stat?.pendientes||0, hechas=total-pend;
+    const pct=total?Math.round(hechas/total*100):0;
+    return `<div class="card" style="cursor:pointer" onclick="verProyecto('${p.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-weight:600;font-size:14px">${p.icono} ${p.nombre}</div>
+        <button class="tdel" style="background:none;border:none;color:var(--tx3);cursor:pointer" onclick="event.stopPropagation();eliminarProyecto('${p.id}')">🗑</button>
+      </div>
+      ${p.descripcion?`<div style="font-size:12px;color:var(--tx2);margin-bottom:8px">${p.descripcion}</div>`:''}
+      <div class="pw" style="background:var(--sf3);border-radius:20px;height:6px;overflow:hidden;margin-bottom:6px">
+        <div style="height:100%;width:${pct}%;background:${p.color};border-radius:20px"></div>
+      </div>
+      <div style="font-size:11px;color:var(--tx3)">${hechas}/${total} tareas completadas · ${pend} pendientes · toca para ver tareas</div>
+    </div>`;
+  }).join('');
+}
+let _filtroProyectoPendiente=null;
+function verProyecto(id){ _filtroProyectoPendiente=id; irA('kanban'); }
+function abrirModalProyecto(){ ['pr-nombre','pr-desc','pr-fecha'].forEach(id=>$(id).value=''); $('pr-icono').value='📁'; $('pr-color').value='#a3a3a3'; abrir('ov-proyecto'); }
+async function guardarProyecto(){
+  const nombre=$('pr-nombre').value.trim(); if(!nombre){ toast('Ponle un nombre'); return; }
+  const r=await apiPost({accion:'insertProyecto',nombre,descripcion:$('pr-desc').value,icono:$('pr-icono').value||'📁',color:$('pr-color').value,fecha_limite:$('pr-fecha').value});
+  if(r?.ok){ toast('✅ Proyecto creado'); cerrar('ov-proyecto'); cargarCatalogos().then(cProyectos); } else toast('❌ Error');
+}
+async function eliminarProyecto(id){
+  if(!confirm('¿Eliminar proyecto? Las tareas pasarán al proyecto Personal.')) return;
+  await apiPost({accion:'deleteProyecto',id}); toast('Eliminado'); cargarCatalogos().then(cProyectos);
+}
+
+// ════════════ HÁBITOS / RECURRENCIAS ════════════
+async function cHabitos(){
+  const recs=await api({accion:'getRecurrencias'});
+  if(!recs) return;
+  _recurrencias=recs;
+  if(!recs.length){ $('habitos-lista').innerHTML=`<div class="empty"><div class="ei">🔁</div><p>Sin hábitos configurados.</p></div>`; return; }
+  const FREC_LABEL={diaria:'Días hábiles (L-V)',semanal:'Días específicos',mensual:'Mensual'};
+  $('habitos-lista').innerHTML=recs.map(r=>{
+    const proy=_proyectos.find(p=>p.id===r.proyecto_id);
+    const dir=_direcciones.find(d=>d.id===r.direccion_id);
+    return `<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div style="font-weight:600;font-size:14px">${r.titulo}</div>
+        <div style="font-size:11.5px;color:var(--tx2);margin-top:2px">${FREC_LABEL[r.frecuencia]||r.frecuencia}${r.hora_inicio?' · '+r.hora_inicio:''}</div>
+        <div style="font-size:10.5px;color:var(--tx3);margin-top:3px">📅 Desde ${fechaCorta(r.fecha_inicio)||'—'} ${r.fecha_fin?'· Hasta '+fechaCorta(r.fecha_fin):'· Sin fecha de fin'}</div>
+        <div class="tkm" style="margin-top:6px">
+          ${proy?`<span class="bd_ bAC">${proy.icono} ${proy.nombre}</span>`:''}
+          ${dir?`<span class="bd_" style="background:var(--sf3);color:var(--tx2)">${dir.icono} ${dir.nombre}</span>`:''}
+        </div>
+      </div>
+      <span class="bd_ ${r.activa==='si'?'bG':'bR'}">${r.activa==='si'?'Activo':'Pausado'}</span>
+    </div>
+    <div style="display:flex;gap:14px;margin-top:10px">
+      <div><div class="sl">Racha actual</div><div class="sv A">🔥 ${r.racha_actual||0}</div></div>
+      <div><div class="sl">Récord</div><div class="sv B">${r.racha_record||0}</div></div>
+      <div><div class="sl">Total</div><div class="sv G">${r.veces_completado||0}</div></div>
+    </div>
+    <div class="mact">
+      <button class="btn sec" onclick="toggleRecurrenciaActiva('${r.id}','${r.activa}')">${r.activa==='si'?'Pausar':'Reactivar'}</button>
+      <button class="btn dgr" onclick="eliminarRecurrencia('${r.id}')">Eliminar</button>
+    </div>
+  </div>`;
+  }).join('');
+}
+let _diasSel=[];
+function toggleFrecuenciaCampos(){
+  const f=$('rc-frecuencia').value;
+  $('rc-dias-semana-wrap').style.display=f==='semanal'?'block':'none';
+  $('rc-dia-mes-wrap').style.display=f==='mensual'?'block':'none';
+}
+function toggleDia(el){
+  el.classList.toggle('on');
+  if(el.classList.contains('on') && (el.dataset.d==='0' || el.dataset.d==='6')){
+    toast('⚠️ Elegiste un fin de semana — confirma que sí quieres que caiga ese día');
+  }
+}
+function abrirModalRecurrencia(){
+  $('rc-titulo').value=''; $('rc-hi').value=''; $('rc-hf').value=''; $('rc-dia-mes').value=''; $('rc-fecha-fin').value='';
+  $('rc-fecha-inicio').value=new Date().toISOString().slice(0,10);
+  $('rc-proyecto').innerHTML=_proyectos.map(p=>`<option value="${p.id}">${p.icono} ${p.nombre}</option>`).join('');
+  $('rc-direccion').innerHTML='<option value="">Sin asignar</option>'+opcionesDirecciones(_direcciones);
+  document.querySelectorAll('#rc-dias-semana-wrap .chip').forEach(c=>c.classList.remove('on'));
+  toggleFrecuenciaCampos();
+  abrir('ov-recurrencia');
+}
+async function guardarRecurrencia(){
+  const titulo=$('rc-titulo').value.trim(); if(!titulo){ toast('Ponle un título'); return; }
+  const dias=[...document.querySelectorAll('#rc-dias-semana-wrap .chip.on')].map(c=>c.dataset.d).join(',');
+  const r=await apiPost({accion:'insertRecurrencia',titulo,proyecto_id:$('rc-proyecto').value,direccion_id:$('rc-direccion').value,
+    prioridad:$('rc-prioridad').value,frecuencia:$('rc-frecuencia').value,
+    dias_semana:dias,dia_mes:$('rc-dia-mes').value,hora_inicio:$('rc-hi').value,hora_fin:$('rc-hf').value,
+    fecha_inicio:$('rc-fecha-inicio').value,fecha_fin:$('rc-fecha-fin').value});
+  if(r?.ok){
+    toast('✅ Hábito creado');
+    cerrar('ov-recurrencia');
+    await apiPost({accion:'generarTareas'}); // crea la tarea de hoy de inmediato si corresponde
+    cHabitos();
+  } else toast('❌ Error');
+}
+async function toggleRecurrenciaActiva(id,actual){ await apiPost({accion:'updateRecurrencia',id,activa:actual==='si'?'no':'si'}); cHabitos(); }
+async function eliminarRecurrencia(id){ if(!confirm('¿Eliminar este hábito?')) return; await apiPost({accion:'deleteRecurrencia',id}); toast('Eliminado'); cHabitos(); }
+async function generarTareasManual(){ const r=await apiPost({accion:'generarTareas'}); toast(r?.ok?`✅ ${r.creadas} tareas generadas`:'❌ Error'); refrescarVistaActual(); }
+async function generarTareasSilencioso(){ try{ await apiPost({accion:'generarTareas'}); }catch(e){} }
+
+// ════════════ ETIQUETAS ════════════
+async function cEtiquetas(){
+  const ets=await api({accion:'getEtiquetas'}); if(!ets) return; _etiquetas=ets;
+  $('etiquetas-lista').innerHTML=ets.map(e=>`<span class="bd_" style="background:${e.color}22;color:${e.color};font-size:12px;padding:6px 12px">${e.nombre}</span>`).join('');
+}
+async function guardarEtiqueta(){
+  const nombre=$('etnombre').value.trim(); if(!nombre){ toast('Ponle un nombre'); return; }
+  const r=await apiPost({accion:'insertEtiqueta',nombre,color:$('etcolor').value});
+  if(r?.ok){ toast('✅ Etiqueta creada'); $('etnombre').value=''; cargarCatalogos().then(cEtiquetas); } else toast('❌ Error');
+}
+
+// ════════════ DIRECCIONES / GERENCIAS ════════════
+function arbolDirecciones(direcciones){
+  const porPadre={};
+  direcciones.forEach(d=>{ const p=d.padre_id||''; (porPadre[p]=porPadre[p]||[]).push(d); });
+  const resultado=[];
+  function recorrer(padreId,nivel){
+    (porPadre[padreId]||[]).forEach(d=>{ resultado.push({d,nivel}); recorrer(d.id,nivel+1); });
+  }
+  recorrer('',0);
+  return resultado;
+}
+function opcionesDirecciones(direcciones){
+  return arbolDirecciones(direcciones).map(({d,nivel})=>`<option value="${d.id}">${'— '.repeat(nivel)}${d.icono} ${d.nombre}</option>`).join('');
+}
+async function cDirecciones(){
+  const dirs=await api({accion:'getDirecciones'}); if(!dirs) return; _direcciones=dirs;
+  $('dirpadre').innerHTML='<option value="">— Nivel superior (Dirección) —</option>'+opcionesDirecciones(dirs);
+  if(!dirs.length){ $('direcciones-lista').innerHTML=`<div class="empty"><div class="ei">🏢</div><p>Sin direcciones aún.</p></div>`; return; }
+  $('direcciones-lista').innerHTML=arbolDirecciones(dirs).map(({d,nivel})=>`<div class="ci" style="margin-left:${nivel*20}px">
+      <div style="font-size:18px">${d.icono}</div>
+      <div style="flex:1;font-size:13.5px;font-weight:500">${d.nombre}</div>
+      <button style="background:none;border:none;color:var(--tx3);cursor:pointer;font-size:15px" onclick="eliminarDireccion('${d.id}')">🗑</button>
+    </div>`).join('');
+}
+async function guardarDireccion(){
+  const nombre=$('dirnombre').value.trim(); if(!nombre){ toast('Ponle un nombre'); return; }
+  const r=await apiPost({accion:'insertDireccion',nombre,icono:$('diricono').value||'🏢',color:$('dircolor').value,padre_id:$('dirpadre').value});
+  if(r?.ok){ toast('✅ Dirección creada'); $('dirnombre').value=''; $('diricono').value='🏢'; cargarCatalogos().then(cDirecciones); } else toast('❌ Error');
+}
+async function eliminarDireccion(id){
+  if(!confirm('¿Eliminar esta dirección/gerencia? Las tareas asignadas quedarán sin dirección, y sus subniveles subirán de nivel.')) return;
+  await apiPost({accion:'deleteDireccion',id}); toast('Eliminada'); cargarCatalogos().then(cDirecciones);
+}
+
+// ════════════ MODAL TAREA ════════════
+async function abrirModalTarea(id,fechaPreset){
+  $('tk-id').value=id||'';
+  $('tk-proyecto').innerHTML=_proyectos.map(p=>`<option value="${p.id}">${p.icono} ${p.nombre}</option>`).join('');
+  $('tk-direccion').innerHTML='<option value="">Sin asignar</option>'+opcionesDirecciones(_direcciones);
+  $('tk-etiquetas').innerHTML=_etiquetas.map(e=>`<span class="chip" data-id="${e.id}" onclick="this.classList.toggle('on')" style="border-color:${e.color}55">${e.nombre}</span>`).join('');
+  if(id){
+    $('tarea-modal-titulo').textContent='Editar tarea';
+    $('tk-btn-eliminar').style.display='block';
+    const [t,historial]=await Promise.all([
+      _tareas.find(x=>x.id===id) ? Promise.resolve(_tareas.find(x=>x.id===id)) : api({accion:'getTareas'}).then(r=>(r||[]).find(x=>x.id===id)),
+      api({accion:'getHistorial',tarea_id:id})
+    ]);
+    if(t){
+      $('tk-titulo').value=t.titulo; $('tk-desc').value=t.descripcion||'';
+      $('tk-proyecto').value=t.proyecto_id; $('tk-direccion').value=t.direccion_id||''; $('tk-prioridad').value=t.prioridad;
+      $('tk-tipo').value=t.tipo||'tarea'; $('tk-modalidad').value=t.modalidad||'presencial'; $('tk-lugar').value=t.lugar_link||'';
+      $('tk-fecha-inicio').value=t.fecha_inicio||''; $('tk-fecha').value=t.fecha_vencimiento||'';
+      $('tk-hi').value=t.hora_inicio||''; $('tk-hf').value=t.hora_fin||'';
+      $('tk-notas').value=t.notas||'';
+      const sel=(t.etiquetas||'').split(',');
+      document.querySelectorAll('#tk-etiquetas .chip').forEach(c=>{ if(sel.includes(c.dataset.id)) c.classList.add('on'); });
+    }
+    renderHistorial(t,historial||[]);
+  }else{
+    $('tarea-modal-titulo').textContent='Nueva tarea';
+    $('tk-btn-eliminar').style.display='none';
+    $('tk-historial-wrap').style.display='none';
+    ['tk-titulo','tk-desc','tk-notas','tk-hi','tk-hf','tk-fecha-inicio','tk-lugar'].forEach(i=>$(i).value='');
+    $('tk-tipo').value='tarea'; $('tk-modalidad').value='presencial';
+    $('tk-prioridad').value='media'; $('tk-fecha').value=fechaPreset||'';
+  }
+  toggleTipoTarea();
+  abrir('ov-tarea');
+}
+const ESTADO_LABEL={requerimientos:'Requerimientos',analisis:'Análisis',desarrollo:'Desarrollo',validacion:'Validación',esperando_aprobacion:'Esperando aprobación',implementacion:'Implementación',cerrado:'Cerrado'};
+function renderHistorial(t,historial){
+  if(!t || !historial.length){ $('tk-historial-wrap').style.display='none'; return; }
+  $('tk-historial-wrap').style.display='block';
+
+  // Tiempo por etapa: entre cada movimiento y el siguiente (o ahora/fecha_completada para el último)
+  const acumulado={};
+  for(let i=0;i<historial.length;i++){
+    const actual=historial[i];
+    const desde=new Date(actual.fecha_hora).getTime();
+    const hasta= i<historial.length-1 ? new Date(historial[i+1].fecha_hora).getTime()
+      : (t.estado==='cerrado' && t.fecha_completada ? new Date(t.fecha_completada).getTime() : Date.now());
+    acumulado[actual.estado_nuevo]=(acumulado[actual.estado_nuevo]||0)+Math.max(0,hasta-desde);
+  }
+  const inicioTotal=new Date(historial[0].fecha_hora).getTime();
+  const finTotal = t.estado==='cerrado' && t.fecha_completada ? new Date(t.fecha_completada).getTime() : Date.now();
+  const retrocesos=historial.filter(h=>h.retroceso==='si').length;
+
+  $('tk-hist-resumen').innerHTML=`
+    <div class="hist-chip"><div class="sl">Tiempo total</div><div class="sv B">${formatDuracion(finTotal-inicioTotal)}</div></div>
+    <div class="hist-chip"><div class="sl">Estado</div><div class="sv ${t.estado==='cerrado'?'G':'A'}">${t.estado==='cerrado'?'Finalizada':'En curso'}</div></div>
+    ${retrocesos?`<div class="hist-chip"><div class="sl">Retrocesos</div><div class="sv R">${retrocesos}</div></div>`:''}
+    ${Object.entries(acumulado).map(([estado,ms])=>`<div class="hist-chip"><div class="sl">${ESTADO_LABEL[estado]||estado}</div><div class="sv">${formatDuracion(ms)}</div></div>`).join('')}
+  `;
+
+  $('tk-hist-tl').innerHTML=[...historial].reverse().map(h=>{
+    const esRetro=h.retroceso==='si';
+    const desc = h.estado_anterior ? `${ESTADO_LABEL[h.estado_anterior]||h.estado_anterior} → ${ESTADO_LABEL[h.estado_nuevo]||h.estado_nuevo}` : `Tarea creada en "${ESTADO_LABEL[h.estado_nuevo]||h.estado_nuevo}"`;
+    return `<div class="hist-item ${esRetro?'retro':''}">
+      <div class="hist-dot"></div>
+      <div class="hist-txt">${desc}${esRetro?'<span class="hist-retro-tag">↩ Retrocedió</span>':''}
+        <div class="hist-fecha">${formatFechaHora(h.fecha_hora)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+async function guardarTarea(){
+  const titulo=$('tk-titulo').value.trim(); if(!titulo){ toast('Escribe un título'); return; }
+  const etiquetas=[...document.querySelectorAll('#tk-etiquetas .chip.on')].map(c=>c.dataset.id).join(',');
+  const id=$('tk-id').value;
+  const esReunion=$('tk-tipo').value==='reunion';
+  const body={titulo,descripcion:$('tk-desc').value,proyecto_id:$('tk-proyecto').value,direccion_id:$('tk-direccion').value,
+    prioridad:$('tk-prioridad').value,tipo:$('tk-tipo').value,
+    modalidad:esReunion?$('tk-modalidad').value:'',lugar_link:esReunion?$('tk-lugar').value:'',
+    fecha_inicio:$('tk-fecha-inicio').value,fecha_vencimiento:$('tk-fecha').value,
+    hora_inicio:$('tk-hi').value,hora_fin:$('tk-hf').value,etiquetas,notas:$('tk-notas').value};
+  const r=id ? await apiPost({accion:'updateTarea',id,...body}) : await apiPost({accion:'insertTarea',...body});
+  if(r?.ok){ toast('✅ Guardado'); cerrar('ov-tarea'); refrescarVistaActual(); } else toast('❌ Error');
+}
+async function eliminarTarea(){
+  const id=$('tk-id').value; if(!id||!confirm('¿Eliminar tarea?')) return;
+  await apiPost({accion:'deleteTarea',id}); toast('Eliminada'); cerrar('ov-tarea'); refrescarVistaActual();
+}
+
+// ════════════ INIT ════════════
+async function cargarCatalogos(){
+  const [proyectos,etiquetas,direcciones]=await Promise.all([api({accion:'getProyectos'}),api({accion:'getEtiquetas'}),api({accion:'getDirecciones'})]);
+  _proyectos=proyectos||[]; _etiquetas=etiquetas||[]; _direcciones=direcciones||[];
+}
+async function inicializar(){
+  if(API_URL==='PEGA_AQUI_TU_URL_DE_APPS_SCRIPT'){
+    toast('Configura tu API en el menú Más');
+    abrirModalConfig();
+    return;
+  }
+  await cargarCatalogos();
+  await generarTareasSilencioso();
+  cHoy();
+}
+inicializar();
+</script>
+</body>
+</html>
