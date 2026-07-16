@@ -55,6 +55,14 @@ main{max-width:960px;margin:0 auto;padding:12px 11px}
 .pg{display:none;animation:fi .18s ease}.pg.on{display:block}
 @keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 .ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:6px;flex-wrap:wrap}
+.diasel{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px}
+.diasel button{background:var(--sf2);border:none;color:var(--tx);width:30px;height:30px;border-radius:8px;font-size:15px;cursor:pointer}
+.diasel span{font-size:12.5px;color:var(--tx2);font-weight:500;cursor:pointer;text-align:center;min-width:150px;text-transform:capitalize}
+.buscador{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.buscador input{width:100%;background:var(--sf2);border:1px solid var(--bd2);color:var(--tx);
+  border-radius:var(--r);padding:10px 12px;font-family:var(--font);font-size:13.5px}
+.buscador select{background:var(--sf2);border:1px solid var(--bd2);color:var(--tx2);border-radius:var(--rsm);
+  padding:7px 9px;font-family:var(--font);font-size:12.5px}
 .ph h1{font-size:19px;font-weight:600}
 .phr{display:flex;gap:6px;align-items:center;flex-shrink:0;flex-wrap:wrap}
 
@@ -189,18 +197,39 @@ main{max-width:960px;margin:0 auto;padding:12px 11px}
 <main>
   <!-- HOY -->
   <div class="pg on" id="pg-hoy">
-    <div class="ph"><h1>👋 Hoy</h1><div class="phr" id="hoy-fecha"></div></div>
+    <div class="ph"><h1>👋 <span id="hoy-titulo">Hoy</span></h1></div>
+    <div class="diasel">
+      <button onclick="cambiarDiaVista(-1)">‹</button>
+      <span id="hoy-fecha" onclick="irAHoyReal()"></span>
+      <button onclick="cambiarDiaVista(1)">›</button>
+    </div>
     <div class="sg" id="hoy-stats"></div>
+    <div class="buscador">
+      <input id="hoy-buscar" placeholder="🔎 Buscar por palabra clave..." oninput="renderHoyFiltrado()">
+      <div class="phr">
+        <select id="hoy-filtro-direccion" onchange="renderHoyFiltrado()"><option value="">Todas las direcciones</option></select>
+        <select id="hoy-filtro-prioridad" onchange="renderHoyFiltrado()">
+          <option value="">Cualquier prioridad</option>
+          <option value="baja">Baja</option><option value="media">Media</option><option value="alta">Alta</option><option value="urgente">Urgente</option>
+        </select>
+      </div>
+    </div>
     <div id="hoy-vencidas"></div>
     <div id="hoy-lista"></div>
   </div>
 
   <!-- KANBAN -->
   <div class="pg" id="pg-kanban">
-    <div class="ph"><h1>🗂 Kanban</h1>
+    <div class="ph"><h1>🗂 Kanban</h1></div>
+    <div class="buscador">
+      <input id="kbuscar" placeholder="🔎 Buscar por palabra clave..." oninput="renderKanbanBoard()">
       <div class="phr">
         <select id="kfiltro-proyecto" onchange="cKanban()"><option value="">Todos los proyectos</option></select>
         <select id="kfiltro-direccion" onchange="cKanban()"><option value="">Todas las direcciones</option></select>
+        <select id="kfiltro-prioridad" onchange="renderKanbanBoard()">
+          <option value="">Cualquier prioridad</option>
+          <option value="baja">Baja</option><option value="media">Media</option><option value="alta">Alta</option><option value="urgente">Urgente</option>
+        </select>
       </div>
     </div>
     <div class="kanban" id="kanban-board"></div>
@@ -412,13 +441,16 @@ main{max-width:960px;margin:0 auto;padding:12px 11px}
   </div>
   <div style="font-size:11.5px;color:var(--tx2);line-height:1.5;margin-bottom:4px">
     La encuentras en Apps Script → Implementar → Nueva implementación → Aplicación web, tras publicarla con acceso "Cualquiera".
-    Al guardar, la URL queda en el enlace de esta página (<span style="font-family:var(--mono)">?api=...</span>); guarda esa página en marcadores para no tener que pegarla otra vez.
-    Si prefieres que quede fija para siempre, también puedes escribirla directamente en la constante <span style="font-family:var(--mono)">API_URL</span> al inicio del archivo.
+    Al guardar, la URL queda <b>guardada en el navegador</b> — no tendrás que volver a pegarla la próxima vez que abras esta página, ni siquiera cerrando el navegador.
+    Si prefieres que quede fija para siempre en el archivo, también puedes escribirla directamente en la constante <span style="font-family:var(--mono)">API_URL_FIJA</span> al inicio del <span style="font-family:var(--mono)">&lt;script&gt;</span>.
   </div>
+  <div id="cfg-estado" style="font-size:11.5px;color:var(--tx2);line-height:1.5;margin-bottom:10px;min-height:16px"></div>
+  <button class="btn sec" style="width:100%;margin-bottom:10px" onclick="probarConexion()">🔍 Probar conexión</button>
   <div class="mact">
     <button class="btn sec" onclick="cerrar('ov-config')">Cancelar</button>
     <button class="btn pri" onclick="guardarConfig()">Guardar y recargar</button>
   </div>
+  <button class="btn dgr" style="width:100%;margin-top:8px" onclick="olvidarUrlGuardada()">Olvidar URL guardada en este navegador</button>
 </div></div>
 
 <div id="toast"></div>
@@ -427,16 +459,58 @@ main{max-width:960px;margin:0 auto;padding:12px 11px}
 // ════════════ CONFIG ════════════
 // Si prefieres dejarla fija para siempre, escribe tu URL aquí abajo directamente:
 const API_URL_FIJA = 'PEGA_AQUI_TU_URL_DE_APPS_SCRIPT';
-// De lo contrario, se toma de "?api=..." en la URL de la página (se configura desde Más > Configurar API).
-let API_URL = new URLSearchParams(location.search).get('api') || API_URL_FIJA;
 
-function abrirModalConfig(){ $('cfg-url').value = (API_URL==='PEGA_AQUI_TU_URL_DE_APPS_SCRIPT') ? '' : API_URL; abrir('ov-config'); }
+// localStorage: envuelto en try/catch porque algunos entornos (como la vista previa dentro de
+// Claude) bloquean el almacenamiento del navegador. En tu página real (GitHub Pages o el
+// archivo abierto localmente) funciona con normalidad.
+function guardarUrlCache(url){ try{ localStorage.setItem('pm_api_url',url); }catch(e){} }
+function leerUrlCache(){ try{ return localStorage.getItem('pm_api_url'); }catch(e){ return null; } }
+
+// Prioridad: ?api=... en el enlace > lo guardado en caché del navegador > la constante fija de arriba.
+let API_URL = new URLSearchParams(location.search).get('api') || leerUrlCache() || API_URL_FIJA;
+
+function abrirModalConfig(){
+  $('cfg-url').value = (API_URL==='PEGA_AQUI_TU_URL_DE_APPS_SCRIPT') ? '' : API_URL;
+  const origen = new URLSearchParams(location.search).get('api') ? 'el enlace de esta página'
+    : leerUrlCache() ? 'la caché de este navegador'
+    : API_URL_FIJA!=='PEGA_AQUI_TU_URL_DE_APPS_SCRIPT' ? 'la constante fija del archivo'
+    : null;
+  $('cfg-estado').textContent = origen ? `📍 Actualmente tomada de: ${origen}` : '';
+  abrir('ov-config');
+}
 function guardarConfig(){
   const url=$('cfg-url').value.trim();
   if(!url || !url.startsWith('http')){ toast('Pega una URL válida'); return; }
+  guardarUrlCache(url);
   const params=new URLSearchParams(location.search);
   params.set('api',url);
-  location.search = params.toString(); // recarga la página con la URL guardada en el enlace
+  location.search = params.toString(); // recarga la página con la URL guardada en el enlace y en caché
+}
+function olvidarUrlGuardada(){
+  try{ localStorage.removeItem('pm_api_url'); }catch(e){}
+  const params=new URLSearchParams(location.search);
+  params.delete('api');
+  location.search=params.toString();
+}
+async function probarConexion(){
+  const url=$('cfg-url').value.trim() || (API_URL!=='PEGA_AQUI_TU_URL_DE_APPS_SCRIPT' ? API_URL : '');
+  if(!url){ $('cfg-estado').innerHTML='⚠️ Primero pega una URL en el campo de arriba.'; return; }
+  $('cfg-estado').innerHTML='🔄 Probando conexión, un momento...';
+  try{
+    const res=await fetch(`${url}?accion=getProyectos`);
+    const data=await res.json();
+    if(data.error){
+      $('cfg-estado').innerHTML=`❌ La URL respondió, pero con un error: <b>${data.error}</b>. Revisa que la copiaste completa.`;
+      return;
+    }
+    if(Array.isArray(data)){
+      $('cfg-estado').innerHTML=`✅ ¡Conexión exitosa! Se encontraron ${data.length} proyecto(s).`;
+    }else{
+      $('cfg-estado').innerHTML='⚠️ Se pudo conectar, pero la respuesta no es la esperada. Revisa el registro de ejecución en Apps Script.';
+    }
+  }catch(e){
+    $('cfg-estado').innerHTML='❌ No se pudo conectar a esa URL. Revisa que esté copiada completa (debe empezar con https://script.google.com/) y que la implementación tenga acceso "Cualquiera".';
+  }
 }
 
 // ════════════ HELPERS ════════════
@@ -507,24 +581,71 @@ document.addEventListener('click',e=>{
 });
 
 // ════════════ HOY ════════════
+// ════════════ HOY ════════════
+let _hoyCache={vencidas:[],deHoy:[],sinFecha:[]};
+let _fechaVista=new Date().toISOString().slice(0,10);
+function esHoyReal(){ return _fechaVista===new Date().toISOString().slice(0,10); }
+function cambiarDiaVista(delta){
+  const d=new Date(_fechaVista+'T00:00:00');
+  d.setDate(d.getDate()+delta);
+  _fechaVista=d.toISOString().slice(0,10);
+  cHoy();
+}
+function irAHoyReal(){ _fechaVista=new Date().toISOString().slice(0,10); cHoy(); }
 async function cHoy(){
-  $('hoy-fecha').textContent=new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
-  const [data,dash]=await Promise.all([api({accion:'getTareasHoy'}),api({accion:'getDashboard'})]);
-  if(!data) return;
-  if(dash){
-    $('hoy-stats').innerHTML=`
-      <div class="sc B"><div class="sl">Pendientes</div><div class="sv B">${dash.pendientes}</div></div>
-      <div class="sc R"><div class="sl">Vencidas</div><div class="sv R">${dash.vencidas}</div></div>
-      <div class="sc G" style="grid-column:span 2"><div class="sl">Completadas hoy</div><div class="sv G">${dash.completadasHoy}</div></div>`;
-  }
-  $('hoy-vencidas').innerHTML = data.vencidas.length ? `<div class="card"><div class="sl" style="color:var(--Rt);margin-bottom:8px">⚠ Vencidas (${data.vencidas.length})</div><div class="txl">${data.vencidas.map(renderTarea).join('')}</div></div>` : '';
+  const d=new Date(_fechaVista+'T00:00:00');
+  $('hoy-titulo').textContent = esHoyReal() ? 'Hoy' : 'Ese día';
+  $('hoy-fecha').textContent = (esHoyReal()?'📍 Hoy · ':'')+d.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})+(esHoyReal()?'':' · toca para volver a hoy');
+  $('hoy-filtro-direccion').innerHTML='<option value="">Todas las direcciones</option>'+opcionesDirecciones(_direcciones);
 
-  const conHora=data.deHoy.filter(t=>t.hora_inicio).sort((a,b)=>a.hora_inicio.localeCompare(b.hora_inicio));
-  const sinHora=data.deHoy.filter(t=>!t.hora_inicio);
-  const backlog=data.sinFecha;
+  // Todo se calcula aquí mismo a partir de getTareas (el mismo endpoint que ya usa el Kanban),
+  // así las estadísticas y la navegación entre días funcionan sin depender de endpoints nuevos del backend.
+  const tareas=await api({accion:'getTareas'});
+  if(!tareas) return;
+  const realHoy=new Date().toISOString().slice(0,10);
+  const vencidas=tareas.filter(t=>t.estado!=='cerrado' && t.fecha_vencimiento && t.fecha_vencimiento<realHoy);
+  const deHoy=tareas.filter(t=>t.fecha_vencimiento===_fechaVista);
+  const sinFecha=tareas.filter(t=>!t.fecha_vencimiento && t.estado!=='cerrado');
+  const pendientesTotal=tareas.filter(t=>t.estado!=='cerrado').length;
+  const pendientesHoy=deHoy.filter(t=>t.estado!=='cerrado').length;
+  const completadasHoy=tareas.filter(t=>t.fecha_completada && String(t.fecha_completada).startsWith(realHoy)).length;
+  _hoyCache={vencidas,deHoy,sinFecha};
+
+  $('hoy-stats').innerHTML=`
+    <div class="sc B"><div class="sl">Pendientes hoy</div><div class="sv B">${pendientesHoy}</div></div>
+    <div class="sc R"><div class="sl">Vencidas</div><div class="sv R">${vencidas.length}</div></div>
+    <div class="sc A"><div class="sl">Pendientes totales</div><div class="sv A">${pendientesTotal}</div></div>
+    <div class="sc G"><div class="sl">Completadas hoy</div><div class="sv G">${completadasHoy}</div></div>`;
+
+  renderHoyFiltrado();
+}
+function coincideBusqueda(t,texto){
+  if(!texto) return true;
+  const q=texto.toLowerCase();
+  return (t.titulo||'').toLowerCase().includes(q) || (t.descripcion||'').toLowerCase().includes(q) || (t.notas||'').toLowerCase().includes(q);
+}
+function coincideFiltros(t,texto,direccion,prioridad){
+  if(direccion && t.direccion_id!==direccion) return false;
+  if(prioridad && t.prioridad!==prioridad) return false;
+  return coincideBusqueda(t,texto);
+}
+function renderHoyFiltrado(){
+  const texto=$('hoy-buscar').value.trim();
+  const direccion=$('hoy-filtro-direccion').value;
+  const prioridad=$('hoy-filtro-prioridad').value;
+  const filtro=t=>coincideFiltros(t,texto,direccion,prioridad);
+
+  const vencidas=_hoyCache.vencidas.filter(filtro);
+  const deHoy=_hoyCache.deHoy.filter(filtro);
+  const backlog=_hoyCache.sinFecha.filter(filtro);
+
+  $('hoy-vencidas').innerHTML = vencidas.length ? `<div class="card"><div class="sl" style="color:var(--Rt);margin-bottom:8px">⚠ Vencidas (${vencidas.length})</div><div class="txl">${vencidas.map(renderTarea).join('')}</div></div>` : '';
+
+  const conHora=deHoy.filter(t=>t.hora_inicio).sort((a,b)=>a.hora_inicio.localeCompare(b.hora_inicio));
+  const sinHora=deHoy.filter(t=>!t.hora_inicio);
 
   if(!conHora.length && !sinHora.length && !backlog.length){
-    $('hoy-lista').innerHTML=`<div class="empty"><div class="ei">✨</div><p>No tienes tareas para hoy.</p></div>`;
+    $('hoy-lista').innerHTML=`<div class="empty"><div class="ei">✨</div><p>No hay tareas que coincidan.</p></div>`;
     return;
   }
   let html='';
@@ -532,7 +653,7 @@ async function cHoy(){
     html+=`<div class="tl">${conHora.map(t=>`<div class="tlh"><div class="tlhora">${t.hora_inicio}</div><div class="tlbody">${renderTarea(t)}</div></div>`).join('')}</div>`;
   }
   if(sinHora.length){
-    html+=`<div class="tlsin"><div class="sl">📅 Hoy, sin hora asignada</div><div class="txl">${sinHora.map(renderTarea).join('')}</div></div>`;
+    html+=`<div class="tlsin"><div class="sl">📅 ${esHoyReal()?'Hoy':'Ese día'}, sin hora asignada</div><div class="txl">${sinHora.map(renderTarea).join('')}</div></div>`;
   }
   if(backlog.length){
     html+=`<div class="tlsin"><div class="sl">📌 Backlog — sin fecha asignada</div><div class="txl">${backlog.map(renderTarea).join('')}</div></div>`;
@@ -546,7 +667,7 @@ function renderTarea(t){
   const done=t.estado==='cerrado';
   const esReunion=t.tipo==='reunion';
   return `<div class="tki ${esReunion?'mki':''}" onclick="abrirModalTarea('${t.id}')">
-    <button class="tkchk ${done?'on':''}" onclick="event.stopPropagation();toggleCompletar('${t.id}','${t.estado}')">${done?'✓':''}</button>
+    <button class="tkchk ${done?'on':''}" onclick="event.stopPropagation();toggleCompletar('${t.id}','${t.estado}',this)">${done?'✓':''}</button>
     <div class="tkb">
       ${esReunion?`<div class="mktipo">${t.modalidad==='virtual'?'💻 Virtual':'📍 Presencial'}${t.lugar_link?' · '+t.lugar_link:''}</div>`:''}
       <div class="tkt ${done?'done':''}">${t.recurrencia_id?'🔁 ':''}${t.titulo}</div>
@@ -561,10 +682,20 @@ function renderTarea(t){
     </div>
   </div>`;
 }
-async function toggleCompletar(id,estadoActual){
-  if(estadoActual==='cerrado'){ await apiPost({accion:'reabrirTarea',id,estado:'requerimientos'}); }
-  else{ await apiPost({accion:'completarTarea',id}); }
-  toast('Actualizado'); refrescarVistaActual();
+function toggleCompletar(id,estadoActual,btnEl){
+  // Optimista: refleja el cambio en pantalla al instante; la llamada real va en segundo plano.
+  if(btnEl){
+    const marcando = estadoActual!=='cerrado';
+    btnEl.classList.toggle('on',marcando);
+    btnEl.textContent = marcando ? '✓' : '';
+    const titulo=btnEl.closest('.tki')?.querySelector('.tkt');
+    if(titulo) titulo.classList.toggle('done',marcando);
+  }
+  const accion = estadoActual==='cerrado' ? {accion:'reabrirTarea',id,estado:'requerimientos'} : {accion:'completarTarea',id};
+  apiPost(accion).then(r=>{
+    if(!r?.ok) toast('❌ No se pudo actualizar');
+    refrescarVistaActual(); // sincroniza cifras (pendientes, rachas, etc.) en segundo plano
+  }).catch(()=>{ toast('❌ Error de conexión'); refrescarVistaActual(); });
 }
 function refrescarVistaActual(){
   if(_activePg==='hoy') cHoy();
@@ -598,8 +729,14 @@ async function cKanban(){
   if(!tareas) return;
   const df=$('kfiltro-direccion').value; if(df) tareas=tareas.filter(t=>t.direccion_id===df);
   _tareas=tareas;
+  renderKanbanBoard();
+}
+function renderKanbanBoard(){
+  const texto=$('kbuscar').value.trim();
+  const prioridad=$('kfiltro-prioridad').value;
+  const visibles=_tareas.filter(t=>coincideFiltros(t,texto,'',prioridad));
   $('kanban-board').innerHTML=ESTADOS.map(([key,label,icono])=>{
-    const items=tareas.filter(t=>t.estado===key).sort((a,b)=>(a.orden||0)-(b.orden||0));
+    const items=visibles.filter(t=>t.estado===key).sort((a,b)=>(a.orden||0)-(b.orden||0));
     return `<div class="kcol" data-estado="${key}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="onDrop(event,'${key}')">
       <div class="kch"><span class="kch-l">${icono} ${label}</span><span class="kch-n">${items.length}</span></div>
       ${items.map(t=>renderKcard(t)).join('') || '<div style="text-align:center;padding:14px 4px;color:var(--tx3);font-size:11.5px">Sin tareas</div>'}
@@ -633,20 +770,29 @@ function renderKcard(t){
     </div>
   </div>`;
 }
-async function cambiarEstado(id,estado){
-  const r=await apiPost({accion:'moverTarea',id,estado});
-  toast(r?.retroceso==='si' ? '↩ Movida (retrocedió de etapa)' : 'Movida');
-  cKanban();
+// Actualización OPTIMISTA: mueve la tarjeta en pantalla al instante, sin esperar al servidor.
+// La llamada real va en segundo plano; si falla, se revierte y se avisa.
+function moverTareaOptimista(id,estadoNuevo){
+  const t=_tareas.find(x=>x.id===id);
+  if(!t) return;
+  const estadoAnterior=t.estado;
+  t.estado=estadoNuevo;
+  t.fecha_ultimo_cambio_estado=new Date().toISOString();
+  renderKanbanBoard();
+  apiPost({accion:'moverTarea',id,estado:estadoNuevo}).then(r=>{
+    if(!r?.ok){
+      t.estado=estadoAnterior; renderKanbanBoard(); toast('❌ No se pudo mover, se revirtió');
+    } else if(r.retroceso==='si'){
+      toast('↩ Movida (retrocedió de etapa)');
+    }
+  }).catch(()=>{ t.estado=estadoAnterior; renderKanbanBoard(); toast('❌ Error de conexión, se revirtió'); });
 }
+function cambiarEstado(id,estado){ moverTareaOptimista(id,estado); }
 let _dragId=null;
 function onDragStart(e,id){ _dragId=id; e.target.classList.add('drag'); }
-async function onDrop(e,estado){
+function onDrop(e,estado){
   e.preventDefault(); e.currentTarget.classList.remove('over');
-  if(_dragId){
-    const r=await apiPost({accion:'moverTarea',id:_dragId,estado});
-    toast(r?.retroceso==='si' ? '↩ Movida (retrocedió de etapa)' : 'Movida');
-    cKanban();
-  }
+  if(_dragId){ moverTareaOptimista(_dragId,estado); _dragId=null; }
 }
 document.addEventListener('dragend',e=>e.target.classList&&e.target.classList.remove('drag'));
 
